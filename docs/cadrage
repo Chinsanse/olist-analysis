@@ -1,0 +1,44 @@
+#1. Contexte métier 
+  Comment améliorer la performance commercial et la satisfaction client d'Olist, en identifiant où la logistique pénalise l'expérience client ?
+  
+#2. Destinataire
+  A destination du directeur des opérations et du responsable de l'expérience client.
+
+#3. Questions métiers
+  - Ventes : comment évoluent les commandes et le CA dans le temps ? Y a-t-il de la saisonnalité ?
+  - Produits et régions : quelles catégories et quels États génèrent le plus de CA ?
+  - Logistique : quel est le délai de livraison moyen, et quelle part des commandes arrive en retard ?
+  - Satisfaction : les retards font-ils chuter les notes ? De combien ?
+  - Fidélité : quelle part des clients rachète, et que dit cela du modèle économique ?
+  - Vendeurs : certains vendeurs ou régions concentrent-ils les problèmes ?
+
+#4. Période d'analyse
+  Janvier 2017 - Août 2018 : filtre sur order_purchase_timestamp entre le 01/01/2017 et le 31/08/2018
+
+#5. Définitions des KPIs
+| KPI                | Définition proposée                                                                                                                          | 
+|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| CA produits        | SUM(price) tous sauf canceled et unavailable frais de port exclus (à suivre à part)                                                         |  
+| Nb de commande     | nb de commandes distinctes tous sauf canceled et unavailable                                                                                |
+| Panier moyen       | CA/nb de commandes tous sauf canceled et unavailable                                                                                        | 
+| Délai de livraison | date de livraison client - date d'achat (jours) delivered uniquement, avec date de livraison non nulle                                      |
+| Taux de retard     | % livraison après la date estimée, comparée au jour (la date estimée est à minuit, une comparaison sur l’horodatage fausserait le résultat) |                                                     |
+| Note moyenne       | moyenne de review_score garder l’avis le plus récent par commande                                                                           |
+| Taux de réachat    | % de customer_unique_id avec ≥ 2 commandes                                                                                                  |
+
+#6. Hypothèses
+  - Les retards de livraison sont le principal facteur de notes basses
+  - Les clients qui laissent de bonnes notes 
+  - Les clients avec de grandes commandes rachètent plus souvent
+    attention : le taux de réachat sur Olist est très faible, rester prudent
+  - Les commandes en retard dépendent plus souvent des vendeurs que des entreprises de livraison; achat → remise au transporteur (côté vendeur) et transporteur → client (côté logistique)
+
+#7. Idées Machine Learning
+  - Prédire le risque de retard des vendeurs
+  - Prédire les commandes de note ≤ 2
+
+#8. Limites
+  - dataset anonymisé
+  - une seule marketplace
+  - période partielle
+  - très peu de clients récurrents
