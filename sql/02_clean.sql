@@ -26,7 +26,8 @@ SELECT
     order_delivered_customer_date::timestamp        AS delivered_ts,
     order_estimated_delivery_date::timestamp::date  AS estimated_date,
     -- vente retenue pour le CA et le nombre de commandes
-    (order_status NOT IN ('canceled', 'unavailable'))  AS is_sale,
+    -- ('created' exclu : les 5 commandes concernées n'ont aucun article)
+    (order_status NOT IN ('canceled', 'unavailable', 'created'))  AS is_sale,
     -- livraison exploitable pour délais, retards et notes
     (order_status = 'delivered'
         AND order_delivered_customer_date IS NOT NULL

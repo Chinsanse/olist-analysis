@@ -12,7 +12,7 @@ Les volumes mensuels confirment ce choix : 329 commandes en 2016 (sept. à déc.
 
 | Table | Constat | Volume | Décision |
 |---|---|---|---|
-| orders | Statuts : 96 478 `delivered`, 1 107 `shipped`, 625 `canceled`, 609 `unavailable`, 314 `invoiced`, 301 `processing`, 5 `created`, 2 `approved` | 99 441 | `is_sale` = statut hors `canceled` et `unavailable` (CA, nb de commandes, panier) |
+| orders | Statuts : 96 478 `delivered`, 1 107 `shipped`, 625 `canceled`, 609 `unavailable`, 314 `invoiced`, 301 `processing`, 5 `created`, 2 `approved` | 99 441 | `is_sale` = statut hors `canceled`, `unavailable` et `created` (CA, nb de commandes, panier) |
 | orders | Commandes `delivered` sans date de livraison client | 8 | Conservées, mais exclues des calculs de délai, retard et note (`has_valid_delivery`) |
 | orders | Commandes `canceled` avec une date de livraison client | 6 | Même règle : seules les commandes `delivered` comptent pour la logistique |
 | orders | Dates manquantes : validation du paiement, remise au transporteur, livraison client | 160 / 1 783 / 2 965 | Conservées en `NULL`, pas d'imputation |
@@ -20,7 +20,8 @@ Les volumes mensuels confirment ce choix : 329 commandes en 2016 (sept. à déc.
 | orders | Validation du paiement avant achat / livraison avant achat | 0 / 0 | Aucune action |
 | orders | Remise au transporteur avant validation du paiement | 1 359 (1,4 %) | Conservées : la date de validation n'entre dans aucun KPI. Cause non vérifiée (horodatages de systèmes différents ou paiement validé après l'expédition) |
 | orders | Livraison client avant remise au transporteur | 23 | Écartées de la décomposition du délai vendeur / transporteur (`has_valid_carrier_date`), conservées pour le délai total |
-| orders | Commandes sans article | 775 | À qualifier par statut (contrôle en fin de `02_clean.sql`) ; les exclure du panier moyen |
+| orders | Remise au transporteur antérieure à l'achat | 166 | Écartées de la décomposition du délai (`has_valid_carrier_date`), conservées pour le délai total |
+| orders | Commandes sans article (775 avant filtre de période) | 739 sur la période : 602 `unavailable`, 132 `canceled`, 5 `created` | Ce sont des non-ventes : `created` est ajouté aux statuts exclus de `is_sale` |
 | order_reviews | Commandes avec plusieurs avis | 547 | Un seul avis par commande, le plus récent |
 | order_reviews | ... dont la note change entre les avis | 202 (37 %) | Confirme le choix de l'avis le plus récent (opinion finale du client) |
 | order_reviews | `review_id` présent sur plusieurs commandes | 814 | Sans impact après dédoublonnage par commande |
@@ -49,7 +50,19 @@ Les volumes mensuels confirment ce choix : 329 commandes en 2016 (sept. à déc.
 - Montants convertis en `numeric(10, 2)`.
 - Colonnes renommées de façon homogène : suffixe `_ts` pour les horodatages, préfixes de tables retirés.
 
-## Points restants à vérifier
+## Contrôles après nettoyage
 
-- Statuts des 775 commandes sans article.
-- Nombre de remises au transporteur antérieures à l'achat (contrôle en fin de `02_clean.sql`).
+| Table | Lignes | Remarque |
+|---|---|---|
+| orders | 99 092 | Conforme au volume attendu |
+| customers | 99 092 | Une ligne par commande de la période |
+| order_items | 112 279 | 371 articles écartés (commandes hors période) |
+| order_payments | 103 520 | |
+| order_reviews | 98 330 | Une ligne par commande ; 762 commandes sans avis (0,8 %) |
+| products | 32 951 | 610 en catégorie `unknown`, ce qui correspond aux 610 catégories manquantes : les 2 traductions manquantes ont bien été complétées |
+| sellers | 3 095 | |
+| geolocation | 19 010 | 19 015 codes postaux avant nettoyage : 5 ont disparu car tous leurs points étaient hors du Brésil |
+
+- Dans chaque table, lignes = clés distinctes : aucun doublon.
+- Livraisons valides : 96 203, dont 96 018 avec une date de remise au transporteur exploitable. La décomposition vendeur / transporteur (H4) est donc possible pour 99,8 % d'entre elles.
+- Commandes avec au moins un article : 98 353.
